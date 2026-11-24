@@ -26,7 +26,7 @@
     if (w.length < 3 || stop.has(w)) return;
     counts[w] = (counts[w] || 0) + 1;
   });
-  // most frequent words first; short pages are topped up with words that appear once
+  /* most frequent words first; short pages are topped up with words that appear once */
   var top = Object.keys(counts).map(function (w) { return [w, counts[w]]; })
     .sort(function (a, b) { return b[1] - a[1] || b[0].length - a[0].length; }).slice(0, 24);
   if (!top.length) top = [["bag", 1], ["of", 1], ["words", 1]];
