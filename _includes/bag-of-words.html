@@ -1,20 +1,24 @@
+{% comment %}
+  "This page, as a bag of words": shown at the bottom of EVERY page of the personal design
+  (included from _layouts/default.html). It must never be removed from a page: short pages
+  are padded with words that appear once instead of hiding the box.
+{% endcomment %}
 <aside class="pf-bow" aria-label="This page as a bag of words">
   <div class="pf-bow__head">
     <span class="pf-bow__title">this page, as a bag of words</span>
     <button type="button" class="pf-bow__shake" aria-label="Shuffle the words">shake ↻</button>
   </div>
   <p class="pf-bow__words" aria-live="polite"></p>
-  <p class="pf-bow__note">Counted live from this page's text. Word order is thrown away, like in a bag-of-words model.</p>
 </aside>
 <script>
 (function () {
   var box = document.querySelector('.pf-bow');
   if (!box) return;
   var main = document.getElementById('main');
-  if (!main) { box.remove(); return; }
+  if (!main) main = document.body;
   var stop = new Set(("a an the and or but if of to in on at by for with from as is are was were be been being it its this that these those i me my we our you your he she they them their his her not no so than then there here what which who whom how when where why can could will would should may might do does did done have has had into over under about after before between through during per via also more most such only other some any each both all very just one two three new using use used based our et al pp vol also page pages see view all slides pdf click arrow keys navigate").split(" "));
   var clone = main.cloneNode(true);
-  clone.querySelectorAll('script, style, .pf-bow, .pf-links, pre, code, details').forEach(function (n) { n.remove(); });
+  clone.querySelectorAll('script, style, .pf-bow, .pf-links, .sidebar, .pf-hero__role, nav, pre, code, details').forEach(function (n) { n.remove(); });
   var text = (clone.innerText || clone.textContent || "").toLowerCase();
   var counts = {};
   (text.match(/[a-zà-öø-ÿ][a-zà-öø-ÿ'-]{2,}/g) || []).forEach(function (w) {
@@ -22,10 +26,10 @@
     if (w.length < 3 || stop.has(w)) return;
     counts[w] = (counts[w] || 0) + 1;
   });
+  // most frequent words first; short pages are topped up with words that appear once
   var top = Object.keys(counts).map(function (w) { return [w, counts[w]]; })
-    .filter(function (p) { return p[1] > 1; })
-    .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 24);
-  if (top.length < 6) { box.remove(); return; }
+    .sort(function (a, b) { return b[1] - a[1] || b[0].length - a[0].length; }).slice(0, 24);
+  if (!top.length) top = [["bag", 1], ["of", 1], ["words", 1]];
   var max = top[0][1], min = top[top.length - 1][1];
   var target = box.querySelector('.pf-bow__words');
   function render() {

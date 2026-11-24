@@ -223,7 +223,6 @@ iframe { border: 1px solid var(--pf-faint) !important; border-radius: 6px; }
   background: var(--pf-accent-soft);
   color: var(--pf-ink);
 }
-.pf-bow__note { font-family: var(--pf-mono); font-size: 0.7rem; color: var(--pf-muted); }
 @keyframes pf-drop { from { opacity: 0; transform: translateY(-4px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pf-bow__w { animation: none; } }
 
