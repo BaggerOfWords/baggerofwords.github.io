@@ -1,0 +1,10 @@
+{% assign author = site.author %}
+<div class="pf-footer__inner">
+  <span>&copy; {{ site.time | date: '%Y' }} {{ author.name }}</span>
+  <span class="pf-footer__links">
+    {% if author.googlescholar %}<a href="{{ author.googlescholar }}" target="_blank" rel="noopener">Scholar</a>{% endif %}
+    {% if author.github %}<a href="https://github.com/{{ author.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+    {% if author.linkedin %}<a href="https://www.linkedin.com/in/{{ author.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+    {% if author.email %}<span>{{ author.email }}</span>{% endif %}
+  </span>
+</div>

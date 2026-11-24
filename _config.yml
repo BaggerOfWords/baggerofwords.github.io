@@ -10,7 +10,7 @@ locale                   : "en-US"
 title                    : "Matthieu Dubois"
 title_separator          : "-"
 name                     : &name "Matthieu Dubois"
-description              : &description "PhD Student"
+description              : &description "Matthieu Dubois — PhD in NLP (Sorbonne Université, ISIR). Research on detecting and evaluating LLM-generated text."
 url                      : https://baggerofwords.github.io # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
 repository               : "BaggerOfWords/baggerofwords.github.io"
@@ -18,6 +18,7 @@ teaser                   :  # filename of teaser fallback teaser image placed in
 breadcrumbs              : false # true, false (default)
 words_per_minute         : 160
 future                   : true
+design                   : personal  # "personal" = new look; delete this line to go back to the classic AcademicPages look
 read_more                : "disabled" # if enabled, adds "Read more" links to excerpts
 talkmap_link             : false #change to true to add link to talkmap on talks page
 comments:
@@ -82,12 +83,12 @@ analytics:
 author:
   name             : "Matthieu Dubois"
   avatar           : "profile.png"
-  bio              : "PhD Student in NLP"
+  bio              : "PhD in NLP"
   location         : "Paris"
   employer         :
   pubmed           : #"https://www.ncbi.nlm.nih.gov/pubmed/?term=john+snow"
-  googlescholar    : #"http://yourfullgooglescholarurl.com"
-  email            : "duboism@isir.upmc.fr"
+  googlescholar    : "https://scholar.google.com/citations?user=noLX4awAAAAJ"
+  email            : "duboism [at] isir.upmc.fr"  # written this way on purpose so scrapers do not pick it up
   researchgate     :  # example: "https://www.researchgate.net/profile/yourprofile"
   uri              :
   bitbucket        :
@@ -102,7 +103,7 @@ author:
   instagram        :
   impactstory      : #"https://profiles.impactstory.org/u/xxxx-xxxx-xxxx-xxxx"
   lastfm           :
-  linkedin         :
+  linkedin         : "matthieuduboisnlp"
   orcid            : #"http://orcid.org/yourorcidurl"
   pinterest        :
   soundcloud       :

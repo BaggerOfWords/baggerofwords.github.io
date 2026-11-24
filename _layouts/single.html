@@ -47,6 +47,9 @@ layout: default
           <p>Recommended citation: {{ page.citation }} <a href="{{ page.paperurl }}"><u>{{ page.paperurl }}</u></a></p>
         {% elsif page.citation %}
           <p>Recommended citation: {{ page.citation }} </p>
+        {% elsif page.paperurl %}
+          <p><a href="{{ page.paperurl }}" target="_blank" rel="noopener"><u>{% if page.paperurl contains 'aclanthology.org' %}ACL Anthology{% elsif page.paperurl contains 'arxiv.org' %}arXiv{% else %}Paper{% endif %}</u></a>{% if page.code %} · <a href="{{ page.code }}" target="_blank" rel="noopener"><u>Code</u></a>{% endif %}{% if page.dataset %} · <a href="{{ page.dataset }}" target="_blank" rel="noopener"><u>Dataset</u></a>{% endif %}</p>
+        {% if page.bibtex %}<details><summary>BibTeX</summary><pre><code>{{ page.bibtex | xml_escape }}</code></pre></details>{% endif %}
         {% endif %}
     
         </header>

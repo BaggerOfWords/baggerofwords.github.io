@@ -1,0 +1,50 @@
+<aside class="pf-bow" aria-label="This page as a bag of words">
+  <div class="pf-bow__head">
+    <span class="pf-bow__title">this page, as a bag of words</span>
+    <button type="button" class="pf-bow__shake" aria-label="Shuffle the words">shake ↻</button>
+  </div>
+  <p class="pf-bow__words" aria-live="polite"></p>
+  <p class="pf-bow__note">Counted live from this page's text. Word order is thrown away, like in a bag-of-words model.</p>
+</aside>
+<script>
+(function () {
+  var box = document.querySelector('.pf-bow');
+  if (!box) return;
+  var main = document.getElementById('main');
+  if (!main) { box.remove(); return; }
+  var stop = new Set(("a an the and or but if of to in on at by for with from as is are was were be been being it its this that these those i me my we our you your he she they them their his her not no so than then there here what which who whom how when where why can could will would should may might do does did done have has had into over under about after before between through during per via also more most such only other some any each both all very just one two three new using use used based our et al pp vol also page pages see view all slides pdf click arrow keys navigate").split(" "));
+  var clone = main.cloneNode(true);
+  clone.querySelectorAll('script, style, .pf-bow, .pf-links, pre, code, details').forEach(function (n) { n.remove(); });
+  var text = (clone.innerText || clone.textContent || "").toLowerCase();
+  var counts = {};
+  (text.match(/[a-zà-öø-ÿ][a-zà-öø-ÿ'-]{2,}/g) || []).forEach(function (w) {
+    w = w.replace(/^'+|'+$/g, "");
+    if (w.length < 3 || stop.has(w)) return;
+    counts[w] = (counts[w] || 0) + 1;
+  });
+  var top = Object.keys(counts).map(function (w) { return [w, counts[w]]; })
+    .filter(function (p) { return p[1] > 1; })
+    .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 24);
+  if (top.length < 6) { box.remove(); return; }
+  var max = top[0][1], min = top[top.length - 1][1];
+  var target = box.querySelector('.pf-bow__words');
+  function render() {
+    var bag = top.slice();
+    for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+    target.innerHTML = "";
+    bag.forEach(function (p) {
+      var s = document.createElement('span');
+      var k = max === min ? 1 : (p[1] - min) / (max - min);
+      s.className = 'pf-bow__w';
+      s.style.fontSize = (0.8 + 0.75 * k).toFixed(2) + 'em';
+      s.style.opacity = (0.55 + 0.45 * k).toFixed(2);
+      s.title = p[0] + ' × ' + p[1];
+      s.textContent = p[0];
+      target.appendChild(s);
+      target.appendChild(document.createTextNode(' '));
+    });
+  }
+  render();
+  box.querySelector('.pf-bow__shake').addEventListener('click', function () { target.classList.remove('is-shaken'); void target.offsetWidth; target.classList.add('is-shaken'); render(); });
+})();
+</script>

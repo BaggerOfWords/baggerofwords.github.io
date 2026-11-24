@@ -36,7 +36,8 @@
     {% if post.read_time %}
       <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
     {% endif %}
-    {% if post.venue%}<p class="archive__item-excerpt" itemprop="description">{{ post.citation }}</p> {% endif %}
+    {% if post.venue %}<p class="archive__item-excerpt" itemprop="description"><em>{{ post.venue }}</em>, {{ post.date | date: "%Y" }}</p>{% endif %}
+    {% if post.paperurl or post.code %}<p>{% if post.paperurl %}<a href="{{ post.paperurl }}" target="_blank" rel="noopener">{% if post.paperurl contains 'aclanthology.org' %}ACL Anthology{% elsif post.paperurl contains 'arxiv.org' %}arXiv{% else %}Paper{% endif %}</a>{% endif %}{% if post.paperurl and post.code %} · {% endif %}{% if post.code %}<a href="{{ post.code }}" target="_blank" rel="noopener">Code</a>{% endif %}</p>{% endif %}
     </li>
  </article>
 </div>

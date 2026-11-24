@@ -57,7 +57,7 @@
     {% elsif post.citation %}
       <p>Recommended citation: {{ post.citation }} </p>
     {% elsif post.paperurl %}
-      <p>Download <a href=" {{ post.paperurl }} "><u>here</u></a></p>
+      <p><a href="{{ post.paperurl }}" target="_blank" rel="noopener"><u>{% if post.paperurl contains 'aclanthology.org' %}ACL Anthology{% elsif post.paperurl contains 'arxiv.org' %}arXiv{% else %}Paper{% endif %}</u></a>{% if post.code %} · <a href="{{ post.code }}" target="_blank" rel="noopener"><u>Code</u></a>{% endif %}{% if post.dataset %} · <a href="{{ post.dataset }}" target="_blank" rel="noopener"><u>Dataset</u></a>{% endif %}</p>
     {% endif %}
 
   </article>

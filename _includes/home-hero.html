@@ -1,0 +1,16 @@
+{% assign author = site.author %}
+<header class="pf-hero">
+  <img class="pf-hero__avatar" src="{{ '/images/avatar-480.jpg' | relative_url }}" alt="Portrait of {{ author.name }}" width="240" height="240">
+  <div class="pf-hero__text">
+    <h1 class="pf-hero__name">{{ author.name }}</h1>
+    <p class="pf-hero__role">PhD in NLP · Sorbonne Université, ISIR</p>
+    <p class="pf-hero__tagline">I study how to tell, measure and evaluate what language models write.</p>
+    <ul class="pf-links">
+      {% if author.googlescholar %}<li><a href="{{ author.googlescholar }}" target="_blank" rel="noopener"><i class="ai ai-google-scholar" aria-hidden="true"></i> Scholar</a></li>{% endif %}
+      {% if author.github %}<li><a href="https://github.com/{{ author.github }}" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a></li>{% endif %}
+      {% if author.linkedin %}<li><a href="https://www.linkedin.com/in/{{ author.linkedin }}" target="_blank" rel="noopener"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>{% endif %}
+      <li><a href="{{ '/files/Matthieu_Dubois_CV.pdf' | relative_url }}" target="_blank" rel="noopener"><i class="fas fa-file-alt" aria-hidden="true"></i> CV</a></li>
+      {% if author.email %}<li class="pf-links__plain"><i class="fas fa-envelope" aria-hidden="true"></i> {{ author.email }}</li>{% endif %}
+    </ul>
+  </div>
+</header>
