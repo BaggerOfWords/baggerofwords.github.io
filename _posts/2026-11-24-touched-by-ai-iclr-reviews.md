@@ -74,7 +74,7 @@ If you want to see the distributions of EditLens scores for the same reviews I t
 
 ## Conclusion
 
-AI in reviewing isn't going away, but at least the conferences are taking decisions : delegated reviews fell from about one in four to one in six in a single year. To know more, read our paper, [How Much Were You Told?](https://arxiv.org/abs/2609.28041), presented at the AI for Meta-Science workshop @ NeurIPS 2026; We are currently working on an upgraded version that has less overlap with human results and will release a new preprint soon.
+AI in reviewing isn't going away, but at least the conferences are taking decisions : delegated reviews fell from about one in four to one in six in a single year. To know more, read our paper, [How Much Were You Told?](https://arxiv.org/abs/2609.28041), presented as an oral at the AI for Meta-Science workshop @ NeurIPS 2026; We are currently working on an upgraded version that has less overlap with human results and will release a new preprint soon.
 The code is [on GitHub](https://github.com/BaggerOfWords/Measuring-External-Information). This is joint work with Pablo Piantanida and François Yvon realised during my PhD. 
 
 I am currently looking for a research position (scientist or postdoc), and I’d love to run this again for ICLR 2028 (with upgraded methods hopefully!).
