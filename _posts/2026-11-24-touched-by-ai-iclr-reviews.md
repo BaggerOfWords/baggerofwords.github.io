@@ -14,7 +14,7 @@ We introduce Self-Conditioning, a method designed to spot reviews delegated to A
 
 ## Intro
 
-Last year, Pangram announced that about one out of five reviews submitted to ICLR 2026 was fully AI-generated, while over half of them showed some form of AI involvement. Along with many complaints from the community, this led ICLR to [tighten their policy](https://iclr.cc/Conferences/2027/ReviewerGuidelines) regarding such behaviour. Last year, AI reviews were allowed as long as disclosed and if the confidentiality of the manuscript was protected, and the reviewer was to be held accountable for anything written down. 
+Last year, Pangram announced that about one out of five reviews submitted to ICLR 2026 was fully AI-generated, while over half of them showed some form of AI involvement. Along with many complaints from the community, this led ICLR to [tighten their policy](https://iclr.cc/Conferences/2027/AIPolicyForReviewers) regarding such behaviour. Last year, AI reviews were allowed as long as disclosed and if the confidentiality of the manuscript was protected, and the reviewer was to be held accountable for anything written down. 
 
 {% include blog/figure.html n="1" src="https://pangram-public.s3.us-east-1.amazonaws.com/web/blog/69/editlens_distribution.jpeg" alt="Bar chart from Pangram: number of ICLR 2026 reviews per EditLens category. Fully AI-generated: 15,899 (21%). Then heavily, moderately and lightly AI-edited, and fully human-written, the largest group." caption="Pangram's EditLens predictions on ICLR 2026 reviews, in five categories from *fully AI-generated* (15,899 reviews, 21%) to *fully human-written*. Reproduced from [Pangram (B. Emi, 18 Nov 2025)](https://www.pangram.com/blog/pangram-predicts-21-of-iclr-reviews-are-ai-generated)." %}
 
