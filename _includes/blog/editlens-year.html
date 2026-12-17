@@ -1,0 +1,84 @@
+{% comment %}
+  Interactive EditLens figure: pick the ICLR year, see its score distribution and the two Pangram-matched cut-offs.
+  Usage: {% include blog/editlens-year.html n="5" caption="..." %}
+  Data: _data/iclr_blog.json -> editlens (aggregates only: binned counts and shares).
+  NOTE: the site's compress layout puts each page on one line, so the script must not use // comments.
+{% endcomment %}
+<figure class="ely" aria-label="EditLens scores of ICLR reviews, per year">
+  <div class="ely__controls" role="group" aria-label="ICLR year">
+    <span class="ely__lab">ICLR year</span>
+    <button type="button" data-y="2023" aria-pressed="false">2023</button>
+    <button type="button" data-y="2026" aria-pressed="false">2026</button>
+    <button type="button" data-y="2027" aria-pressed="true">2027</button>
+  </div>
+  <div class="ely__readout" aria-live="polite"></div>
+  <div class="ely__plot"></div>
+  <noscript><img src="{{ '/images/blog/editlens_iclr2023-2026-2027_llama3.2-3b_pangram-matched-cuts-light.png' | relative_url }}" alt="EditLens score distributions of ICLR reviews per year"></noscript>
+  {% if include.caption %}<figcaption>{% if include.n %}<strong>Figure {{ include.n }}.</strong> {% endif %}{{ include.caption | markdownify | remove: '<p>' | remove: '</p>' }}</figcaption>{% endif %}
+</figure>
+<style>
+.ely { display: block; --c2023: #009E73; --c2026: #CC79A7; --c2027: #6A3D9A; margin: 1.6rem 0; padding: 1rem 1rem 0.6rem; background: var(--pf-surface); border-radius: 10px; }
+@media (prefers-color-scheme: dark) { .ely { --c2027: #A88BD8; } }
+.ely__controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-family: var(--pf-mono); font-size: 0.78rem; }
+.ely__lab { color: var(--pf-muted); margin-right: 0.3rem; }
+.ely__controls button { font: inherit; border: 1px solid var(--pf-faint); background: transparent; color: var(--pf-ink); border-radius: 6px; padding: 0.25rem 0.6rem; cursor: pointer; }
+.ely__controls button[aria-pressed="true"] { background: var(--pf-ink); color: var(--pf-bg); border-color: var(--pf-ink); }
+.ely__readout { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin-top: 0.7rem; font-family: var(--pf-mono); font-size: 0.78rem; color: var(--pf-muted); }
+.ely__readout b { font-size: 1.15rem; font-weight: 600; margin-right: 0.3rem; color: var(--pf-ink); }
+.ely svg { display: block; width: 100%; height: auto; margin-top: 0.4rem; }
+.ely svg text { font-family: var(--pf-mono); font-size: 11px; fill: var(--pf-muted); }
+.ely svg .ink { fill: var(--pf-ink); }
+.ely figcaption { font-size: 0.85rem; color: var(--pf-muted); margin-top: 0.4rem; line-height: 1.45; }
+</style>
+<script>
+(function () {
+  var A = {{ site.data.iclr_blog | jsonify }};
+  var box = document.querySelector('.ely');
+  if (!box || !A || !A.editlens) return;
+  var D = A.editlens, E = D.edges, NB = E.length - 1, YMAX = 6;
+  var cur = '2027';
+  function pc(v) { return (100 * v).toFixed(1) + '%'; }
+
+  function plot() {
+    var W = 700, H = 300, m = { l: 44, r: 12, t: 12, b: 40 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var x = function (v) { return m.l + v * iw; };
+    var y = function (v) { return m.t + ih - Math.min(v, YMAX) / YMAX * ih; };
+    var ca = D.cuts.any_ai, cf = D.cuts.fully_ai, col = 'var(--c' + cur + ')';
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="EditLens score distribution of ICLR ' + cur + ' reviews">';
+    s += '<rect x="' + x(ca) + '" y="' + m.t + '" width="' + (x(cf) - x(ca)) + '" height="' + ih + '" fill="var(--pf-accent-soft)" fill-opacity="0.5"/>';
+    s += '<rect x="' + x(cf) + '" y="' + m.t + '" width="' + (x(1) - x(cf)) + '" height="' + ih + '" fill="var(--pf-accent-soft)"/>';
+    for (var v = 0; v <= YMAX; v += 2) {
+      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--pf-faint)" stroke-width="0.6"/>';
+      s += '<text x="' + (m.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    }
+    for (var k = 0; k <= 5; k++) s += '<text x="' + x(k / 5) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + (k / 5).toFixed(1) + '</text>';
+    s += '<text x="' + (m.l + iw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">EditLens score (open model)</text>';
+    s += '<text x="12" y="' + (m.t + ih / 2) + '" text-anchor="middle" transform="rotate(-90 12 ' + (m.t + ih / 2) + ')">Density</text>';
+    var cnt = D.hist[cur], n = D.n[cur], d = 'M' + x(E[0]) + ',' + y(0);
+    for (var i = 0; i < NB; i++) { var h = cnt[i] / n / (E[i + 1] - E[i]); d += ' L' + x(E[i]) + ',' + y(h) + ' L' + x(E[i + 1]) + ',' + y(h); }
+    d += ' L' + x(E[NB]) + ',' + y(0) + ' Z';
+    s += '<path d="' + d + '" fill="' + col + '" fill-opacity="0.18" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>';
+    [[ca, 'any AI ≥ ' + ca.toFixed(2)], [cf, 'fully AI ≥ ' + cf.toFixed(2)]].forEach(function (c) {
+      s += '<line x1="' + x(c[0]) + '" x2="' + x(c[0]) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '" stroke="var(--pf-ink)" stroke-width="1.4" stroke-dasharray="4 3"/>';
+      s += '<text class="ink" x="' + (x(c[0]) - 6) + '" y="' + (m.t + 14) + '" text-anchor="end">' + c[1] + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  function render() {
+    box.querySelector('.ely__readout').innerHTML =
+      '<span><b>' + pc(D.share.any_ai['wild_' + cur]) + '</b>any AI (≥ ' + D.cuts.any_ai.toFixed(2) + ')</span>' +
+      '<span><b>' + pc(D.share.fully_ai['wild_' + cur]) + '</b>fully AI (≥ ' + D.cuts.fully_ai.toFixed(2) + ')</span>' +
+      '<span>ICLR ' + cur + ', ' + D.n[cur].toLocaleString('en-US') + ' reviews</span>';
+    box.querySelector('.ely__plot').innerHTML = plot();
+  }
+  box.querySelectorAll('button[data-y]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cur = b.getAttribute('data-y');
+      box.querySelectorAll('button[data-y]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      render();
+    });
+  });
+  render();
+})();
+</script>

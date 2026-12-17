@@ -1,0 +1,81 @@
+---
+title: "One out of six reviews delegated to AI at ICLR 2027"
+date: 2026-12-17
+permalink: /posts/2026/12/ai-iclr-reviews-report/
+excerpt: "As AI usage in scientific literature is becoming a serious issue, conferences now also have to deal with the presence of LLMs in peer-reviewing. We recently developed an unsupervised method to assess whether or not a review has been delegated to an LLM and report its results on about 10k public reviews from each of ICLR 2023, 2026 and 2027."
+tags:
+  - peer review
+  - machine-generated text
+  - ICLR 2027
+---
+
+## TL;DR
+We introduce Self-Conditioning, a method designed to spot reviews delegated to AI systems, and this method shows a clear decrease in reviews delegated to AI at ICLR 2027, going from 1 in 4 to 1 in 6 after ICLR tightened its policy. 
+
+## Intro
+
+Last year, Pangram announced that about one out of five reviews submitted to ICLR 2026 was fully AI-generated, while over half of them showed some form of AI involvement. Along with many complaints from the community, this led ICLR to [tighten their policy](https://iclr.cc/Conferences/2027/ReviewerGuidelines) regarding such behaviour. Last year, AI reviews were allowed as long as disclosed and if the confidentiality of the manuscript was protected, and the reviewer was to be held accountable for anything written down. 
+
+{% include blog/figure.html n="1" src="https://pangram-public.s3.us-east-1.amazonaws.com/web/blog/69/editlens_distribution.jpeg" alt="Bar chart from Pangram: number of ICLR 2026 reviews per EditLens category. Fully AI-generated: 15,899 (21%). Then heavily, moderately and lightly AI-edited, and fully human-written, the largest group." caption="Pangram's EditLens predictions on ICLR 2026 reviews, in five categories from *fully AI-generated* (15,899 reviews, 21%) to *fully human-written*. Reproduced from [Pangram (B. Emi, 18 Nov 2025)](https://www.pangram.com/blog/pangram-predicts-21-of-iclr-reviews-are-ai-generated)." %}
+
+The EditLens approach is centered around supervised methods, training a classifier to spot the amount of "AI-editing" of a text.  
+However, conferences such as the \*ACL ones actually allow AI usage, as long as the arguments and ideas are the author’s. Let’s use a simple example: a reviewer writes down his review then asks an LLM to polish his wording and format it correctly. This is completely allowed, but the text now appears AI on the surface. On our calibration reviews, EditLens places 68% of such polished reviews in "some form of AI involvement", which is literally true but says nothing about whose ideas they contain, whereas our method flags only 8% of them, a similar FPR as the one on human data. Furthermore, while supervised systems may be extremely powerful, they need to be retrained every time a new model comes out. Self-Conditioning needs no training: it only uses an open LLM.
+
+## Our Method 
+
+To deal with this, we (my PhD supervisors and I) introduced [Self-Conditioning](https://arxiv.org/abs/2609.28041). The idea is fairly simple: we measure how much giving hints to a model $P_\theta$ makes the review more likely. LLM texts are already likely, so giving the hints barely helps, while human ones get a more significant boost. Simply trusting perplexity would penalise the AI-polished versions, while our method keeps them scored similarly to human outputs. For more details, see the arXiv paper linked above; we are currently preparing a second version, with additional experiments and justification. 
+
+## Results for ICLR 2027
+
+We scored public reviews from OpenReview: 10,669 for ICLR 2023 (2,828 papers), 9,729 for 2026 (2,500 papers) and 9,916 for 2027 (3,196 papers).
+
+I generated a calibration set of 893 reviews written from the papers alone by gpt-5.6-sol, Claude Sonnet 5.5 and Claude Opus 5.5, along with 381 human reviews of pre-ChatGPT papers, in order to see what ranges of scores those would obtain, and used those to set up a threshold. I fixed that threshold at 90%, i.e. the default $\tau$ is the score 90% of AI-generated reviews for calibration fall under. 
+Once corrected for detection errors (see the 2023 section), about one in six ICLR 2027 reviews (16.0%, 95% CI 12.1–19.5) was delegated, against about one in four (27.6%, 24.3–30.5) for ICLR 2026. Before correction, 20.1% of 2027 reviews fell under the threshold, against 30.8% in 2026 and 7.3% in 2023. The reviews submitted in 2023 could not have been touched by ChatGPT yet, and as such act as a sanity check. 
+
+This coincides with the stricter rules introduced by the ICLR committee, and suggests that they deterred some reviewers from fully delegating their job to AI systems.
+
+This drop in fully-AI reviews is still present when accounting for a 95% confidence interval (there are in-between 9.4 and 13.7 percentage points fewer fully-delegated reviews in 2027 compared to 2026 if we take uncertainties into account). Furthermore, whatever threshold we use, 2026 still sees more reviews delegated to AI than 2027, you can check with the slider below. 
+
+{% include blog/score-year.html year="2027" n="2" caption="Self-Conditioning scores of ICLR 2027 reviews (filled) and of our calibration reviews (dashed). Reviews scoring at or below the threshold τ are flagged as delegated. Drag the slider to move τ: the shares above the plot update live. Default: τ₉₀, the score under which 90% of AI-generated calibration reviews fall." %}
+
+## Comparing to 2026
+
+Running the exact same threshold on 2026 reviews flags 30.8% of them, i.e. 27.6% after correction, about one in four. The distribution of scores can be seen on Figure 3.
+
+{% include blog/score-year.html year="2026" n="3" caption="Same as Figure 2, for ICLR 2026. Same axes and same default threshold." %}
+
+## The 2023 sanity check
+
+Back in a ChatGPT-free world, for ICLR 2023, only 7.3% of reviews fell under the threshold, almost exactly the 7.6% of our human calibration reviews that do: what we flag in 2023 is the expected rate of false alarms. This also shows that some genuinely human reviews can look "LLM-like", at least to our score. 
+
+{% include blog/score-year.html year="2023" n="4" caption="Same as Figure 2, for ICLR 2023, before ChatGPT. Same axes and same default threshold." %}
+
+We use these error rates to correct the raw shares, leading to 0.0% [0.0–3.1] of delegated reviews for 2023, 27.6% [24.3–30.5] for 2026 and 16.0% [12.1–19.5] for 2027 (95% confidence intervals, from 2,000 bootstrap resamples of papers).
+
+The correction removes the expected false alarms and accounts for the delegated reviews we miss: corrected share = (observed − FPR) / (TPR − FPR). The false-positive rate (FPR, 7.6%) is the share of human calibration reviews, written for 2023 papers, that fall under the threshold. The true-positive rate (TPR) is the share of AI-generated calibration reviews under the threshold, measured on each year's papers: 93.0% for 2023, 91.6% for 2026 and 85.5% for 2027.
+
+## Comparing to Pangram results
+
+Pangram's production model and its thresholds are not public, so we used the open EditLens model. On our 2026 sample, a cut-off of 0.89 reproduces their 21% of fully AI-generated reviews, and a cut-off of 0.60 their "some form of AI involvement" (lightly, moderately or heavily AI-edited, or fully AI-generated; 56% on our sample).
+
+Both detectors agree that reviews written mostly by AI dropped: EditLens "fully AI" goes from 21.6% in 2026 to 14.9% in 2027. But EditLens "any AI" went up, from 56.2% to 59.8%. Reviewers kept using LLMs to help, however they did it in a different way.
+
+If you want to see the distributions of EditLens scores for the same reviews I tested, they are available right below.
+
+{% include blog/editlens-year.html n="5" caption="EditLens scores (open model) of the same ICLR reviews. Pick a year with the buttons. Dashed lines: the two cut-offs that reproduce Pangram's 2026 numbers on our data (any AI ≥ 0.60, fully AI ≥ 0.89). Above the plot: share of the year's reviews past each cut-off." %}
+
+## Limitations
+
+- About 8% of human reviews fall under the threshold, so this measures rates across thousands of reviews and must not be used to accuse individual reviewers.
+- A little information doesn't significantly move the score: an LLM review written from a few of the reviewer's key points scores like a delegated one, unlike polishing. See the [arXiv paper](https://arxiv.org/abs/2609.28041) for more details.
+- Comparing years assumes human reviews are flagged equally often each year and that reviewing formats stay similar enough to not lead to score changes.
+- We only tested three generators and our own prompts; reviewers using others may be caught less often, so the shares are likely underestimates.
+- The method needs the paper's full text and a large open model: we used Qwen3.6-35B-A3B.
+
+## Conclusion
+
+AI in reviewing isn't going away, but at least the conferences are taking decisions : delegated reviews fell from about one in four to one in six in a single year. To know more, read our paper, [How Much Were You Told?](https://arxiv.org/abs/2609.28041), presented at the AI for Meta-Science workshop @ NeurIPS 2026; We are currently working on an upgraded version that has less overlap with human results and will release a new preprint soon.
+The code is [on GitHub](https://github.com/BaggerOfWords/Measuring-External-Information). This is joint work with Pablo Piantanida and François Yvon realised during my PhD. 
+
+I am currently looking for a research position (scientist or postdoc), and I’d love to run this again for ICLR 2028 (with upgraded methods hopefully!).
+If you are a conference organiser a meta-science researcher or a potential employer, don’t hesitate to get in touch!

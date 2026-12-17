@@ -1,0 +1,18 @@
+{% comment %}
+  Static blog figure with light/dark variants and a caption.
+  Usage: {% include blog/figure.html name="selfcond_references_qwen3.6-35b_t90" alt="..." caption="..." %}
+  Expects /images/blog/<name>-light.png and /images/blog/<name>-dark.png (made by make_figs.py).
+  Optional: n="2" adds "Figure 2." before the caption. src="https://..." shows an external image instead of name (no dark variant).
+{% endcomment %}
+<figure class="blog-fig">
+  {% if include.src %}<img src="{{ include.src }}" alt="{{ include.alt }}" loading="lazy">{% else %}<picture>
+    <source srcset="{{ '/images/blog/' | append: include.name | append: '-dark.png' | relative_url }}" media="(prefers-color-scheme: dark)">
+    <img src="{{ '/images/blog/' | append: include.name | append: '-light.png' | relative_url }}" alt="{{ include.alt }}" loading="lazy">
+  </picture>{% endif %}
+  {% if include.caption %}<figcaption>{% if include.n %}<strong>Figure {{ include.n }}.</strong> {% endif %}{{ include.caption | markdownify | remove: '<p>' | remove: '</p>' }}</figcaption>{% endif %}
+</figure>
+<style>
+.blog-fig { display: block; margin: 1.6rem 0; }
+.blog-fig img { display: block; width: 100%; height: auto; }
+.blog-fig figcaption { font-size: 0.85rem; color: var(--pf-muted); margin-top: 0.4rem; line-height: 1.45; }
+</style>

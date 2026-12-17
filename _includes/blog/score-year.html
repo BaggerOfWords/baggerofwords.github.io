@@ -1,0 +1,105 @@
+{% comment %}
+  Interactive Self-Conditioning figure for ONE ICLR year, with a movable threshold.
+  Usage: {% include blog/score-year.html year="2027" n="2" caption="..." %}
+  Shows the year's score distribution next to the calibration references (human reviews, and AI-generated
+  reviews from that year's papers), and the share of each under the threshold, live.
+  Data: _data/iclr_blog.json (aggregates only: binned counts). Same axes for every year.
+  NOTE: the site's compress layout puts each page on one line, so the script must not use // comments.
+{% endcomment %}
+<figure class="sy" id="sy-{{ include.year }}" data-year="{{ include.year }}" aria-label="Self-Conditioning scores of ICLR {{ include.year }} reviews with a movable threshold">
+  <div class="sy__controls">
+    <label for="sy-range-{{ include.year }}">Threshold τ</label>
+    <input type="range" id="sy-range-{{ include.year }}" min="0.10" max="0.60" step="0.001">
+    <output class="sy__tau"></output>
+    <button type="button" class="sy__reset">reset to τ₉₀</button>
+  </div>
+  <div class="sy__readout" aria-live="polite"></div>
+  <div class="sy__plot"></div>
+  <noscript><img src="{{ '/images/blog/selfcond_iclr2023-2026-2027_qwen3.6-35b_t90-light.png' | relative_url }}" alt="Self-Conditioning score distributions of ICLR reviews per year"></noscript>
+  {% if include.caption %}<figcaption>{% if include.n %}<strong>Figure {{ include.n }}.</strong> {% endif %}{{ include.caption | markdownify | remove: '<p>' | remove: '</p>' }}</figcaption>{% endif %}
+</figure>
+<style>
+.sy { display: block; --c2023: #009E73; --c2026: #CC79A7; --c2027: #6A3D9A; --cgen: #D55E00; --chum: #8a8d93; margin: 1.6rem 0; padding: 1rem 1rem 0.6rem; background: var(--pf-surface); border-radius: 10px; }
+@media (prefers-color-scheme: dark) { .sy { --c2027: #A88BD8; --cgen: #F07A30; } }
+.sy__controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; font-family: var(--pf-mono); font-size: 0.78rem; color: var(--pf-muted); }
+.sy__controls input[type=range] { flex: 1 1 180px; accent-color: var(--pf-ink); }
+.sy__tau { color: var(--pf-ink); min-width: 3.2em; }
+.sy__reset { font: inherit; border: 1px solid var(--pf-faint); background: transparent; color: var(--pf-ink); border-radius: 6px; padding: 0.2rem 0.55rem; cursor: pointer; }
+.sy__readout { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin-top: 0.7rem; font-family: var(--pf-mono); font-size: 0.78rem; color: var(--pf-muted); }
+.sy__readout b { font-size: 1.15rem; font-weight: 600; margin-right: 0.3rem; }
+.sy__readout span { display: inline-flex; align-items: baseline; }
+.sy svg { display: block; width: 100%; height: auto; margin-top: 0.4rem; }
+.sy svg text { font-family: var(--pf-mono); font-size: 11px; fill: var(--pf-muted); }
+.sy svg .ink { fill: var(--pf-ink); }
+.sy figcaption { font-size: 0.85rem; color: var(--pf-muted); margin-top: 0.4rem; line-height: 1.45; }
+</style>
+<script>
+(function () {
+  var A = {{ site.data.iclr_blog | jsonify }};
+  var box = document.getElementById('sy-{{ include.year }}');
+  if (!box || !A || !A.refs_hist) return;
+  var YR = box.getAttribute('data-year');
+  var E = A.edges, NB = E.length - 1, X0 = E[0], X1 = E[NB], YMAX = 16;
+  var T90 = A.t90_exact;
+  var series = [
+    { key: 'wild', lab: 'ICLR ' + YR + ' reviews', col: 'var(--c' + YR + ')', counts: A.hist[YR], n: A.n[YR], fill: true, exact: A.thresholds.t90.years[YR].flag_obs },
+    { key: 'gen', lab: 'AI-generated calibration (' + YR + ' papers)', col: 'var(--cgen)', counts: A.refs_hist['gen_' + YR].counts, n: A.refs_hist['gen_' + YR].n, dash: '5 3', exact: T90.gen[YR] },
+    { key: 'hum', lab: 'Human calibration (2023 papers)', col: 'var(--chum)', counts: A.refs_hist.human_calib.counts, n: A.refs_hist.human_calib.n, dash: '2 3', exact: T90.human }
+  ];
+  var input = box.querySelector('input[type=range]');
+  input.value = T90.value;
+
+  function under(s, t) {
+    if (Math.abs(t - T90.value) < 0.0006) return s.exact;
+    var c = 0;
+    for (var i = 0; i < NB; i++) {
+      if (E[i + 1] <= t) c += s.counts[i];
+      else if (E[i] < t) c += s.counts[i] * (t - E[i]) / (E[i + 1] - E[i]);
+    }
+    return c / s.n;
+  }
+  function pc(v) { return (100 * v).toFixed(1) + '%'; }
+
+  function plot(t) {
+    var W = 700, H = 300, m = { l: 44, r: 12, t: 12, b: 40 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var x = function (v) { return m.l + (v - X0) / (X1 - X0) * iw; };
+    var y = function (v) { return m.t + ih - Math.min(v, YMAX) / YMAX * ih; };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Score distributions with the threshold at ' + t.toFixed(3) + '">';
+    s += '<rect x="' + m.l + '" y="' + m.t + '" width="' + (x(t) - m.l) + '" height="' + ih + '" fill="var(--pf-accent-soft)"/>';
+    for (var v = 0; v <= YMAX; v += 4) {
+      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--pf-faint)" stroke-width="0.6"/>';
+      s += '<text x="' + (m.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    }
+    for (var k = 1; k <= 8; k++) s += '<text x="' + x(k / 10) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + (k / 10).toFixed(1) + '</text>';
+    s += '<text x="' + (m.l + iw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Self-Conditioning score (higher = more information from the reviewer)</text>';
+    s += '<text x="12" y="' + (m.t + ih / 2) + '" text-anchor="middle" transform="rotate(-90 12 ' + (m.t + ih / 2) + ')">Density</text>';
+    series.forEach(function (se) {
+      var d = 'M' + x(E[0]) + ',' + y(0);
+      for (var i = 0; i < NB; i++) { var h = se.counts[i] / se.n / (E[i + 1] - E[i]); d += ' L' + x(E[i]) + ',' + y(h) + ' L' + x(E[i + 1]) + ',' + y(h); }
+      d += ' L' + x(E[NB]) + ',' + y(0);
+      if (se.fill) s += '<path d="' + d + ' Z" fill="' + se.col + '" fill-opacity="0.18" stroke="' + se.col + '" stroke-width="2" stroke-linejoin="round"/>';
+      else s += '<path d="' + d + '" fill="none" stroke="' + se.col + '" stroke-width="1.8" stroke-dasharray="' + se.dash + '" stroke-linejoin="round"/>';
+    });
+    s += '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '" stroke="var(--pf-ink)" stroke-width="1.4"/>';
+    s += '<text class="ink" x="' + (x(t) - 6) + '" y="' + (m.t + 14) + '" text-anchor="end">flagged ≤ τ</text>';
+    series.forEach(function (se, i) {
+      var ly = m.t + 14 + i * 18, lx = x(0.48);
+      s += '<line x1="' + lx + '" x2="' + (lx + 22) + '" y1="' + ly + '" y2="' + ly + '" stroke="' + se.col + '" stroke-width="2.4"' + (se.dash ? ' stroke-dasharray="' + se.dash + '"' : '') + '/>';
+      s += '<text class="ink" x="' + (lx + 28) + '" y="' + (ly + 4) + '">' + se.lab + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  function render() {
+    var t = parseFloat(input.value);
+    box.querySelector('.sy__tau').textContent = t.toFixed(3) + (Math.abs(t - T90.value) < 0.0006 ? ' (τ₉₀)' : '');
+    box.querySelector('.sy__readout').innerHTML = series.map(function (se) {
+      return '<span><b style="color:' + se.col + '">' + pc(under(se, t)) + '</b>' + se.lab + ' under τ</span>';
+    }).join('');
+    box.querySelector('.sy__plot').innerHTML = plot(t);
+  }
+  input.addEventListener('input', render);
+  box.querySelector('.sy__reset').addEventListener('click', function () { input.value = T90.value; render(); });
+  render();
+})();
+</script>
