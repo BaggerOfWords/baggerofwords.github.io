@@ -2,7 +2,7 @@
 title: "One out of six reviews delegated to AI at ICLR 2027"
 date: 2026-12-17
 permalink: /posts/2026/12/ai-iclr-reviews-report/
-excerpt: "As AI usage in scientific literature is becoming a serious issue, conferences now also have to deal with the presence of LLMs in peer-reviewing. We recently developed an unsupervised method to assess whether or not a review has been delegated to an LLM and report its results on about 10k public reviews from each of ICLR 2023, 2026 and 2027."
+excerpt: "As AI usage in scientific literature is becoming a serious issue, conferences now also have to deal with the presence of LLMs in peer review. We recently developed an unsupervised method to assess whether or not a review has been delegated to an LLM and report its results on about 10k public reviews from each of ICLR 2023, 2026 and 2027."
 tags:
   - peer review
   - machine-generated text
@@ -14,12 +14,12 @@ We introduce Self-Conditioning, a method designed to spot reviews delegated to A
 
 ## Intro
 
-Last year, Pangram announced that about one out of five reviews submitted to ICLR 2026 was fully AI-generated, while over half of them showed some form of AI involvement. Along with many complaints from the community, this led ICLR to [tighten their policy](https://iclr.cc/Conferences/2027/AIPolicyForReviewers) regarding such behaviour. In 2026, AI reviews were allowed as long as disclosed and if the confidentiality of the manuscript was protected, and the reviewer was to be held accountable for anything written down. 
+Last year, Pangram announced that about one out of five reviews submitted to ICLR 2026 was fully AI-generated, while over half of them showed some form of AI involvement. Along with many complaints from the community, this led ICLR to [tighten its policy](https://iclr.cc/Conferences/2027/AIPolicyForReviewers) regarding such behaviour. In 2026, AI reviews were allowed as long as they were disclosed and if the confidentiality of the manuscript was protected, and the reviewer was to be held accountable for anything written down. 
 
 {% include blog/figure.html n="1" src="https://pangram-public.s3.us-east-1.amazonaws.com/web/blog/69/editlens_distribution.jpeg" alt="Bar chart from Pangram: number of ICLR 2026 reviews per EditLens category. Fully AI-generated: 15,899 (21%). Then heavily, moderately and lightly AI-edited, and fully human-written, the largest group." caption="Pangram's EditLens predictions on ICLR 2026 reviews, in five categories from *fully AI-generated* (15,899 reviews, 21%) to *fully human-written*. Taken from [Pangram (B. Emi, 18 Nov 2025)](https://www.pangram.com/blog/pangram-predicts-21-of-iclr-reviews-are-ai-generated)." %}
 
 The EditLens approach is centered around supervised methods, training a classifier to spot the amount of "AI-editing" of a text.  
-However, conferences such as the \*ACL ones actually allow AI usage, as long as the arguments and ideas are the author’s. Let’s use a simple example: a reviewer writes down his review then asks an LLM to polish his wording and format it correctly. This is completely allowed, but the text now appears AI on the surface. On our calibration reviews, EditLens places 68% of such polished reviews in "some form of AI involvement", which is literally true but says nothing about whose ideas they contain, whereas our method flags only 8% of them, a similar FPR as the one on human data. Furthermore, while supervised systems may be extremely powerful, they need to be retrained every time a new model comes out. Self-Conditioning needs no training: it only uses an open LLM.
+However, conferences such as the \*ACL ones actually allow AI usage, as long as the arguments and ideas are the author’s. Let’s use a simple example: a reviewer writes down his review then asks an LLM to polish his wording and format it correctly. This is completely allowed, but the text now appears AI on the surface. On our calibration reviews, EditLens places 68% of such polished reviews in "some form of AI involvement", which is literally true but says nothing about whose ideas they contain, whereas our method flags only 8% of them, similar to the FPR on human data. Furthermore, while supervised systems may be extremely powerful, they need to be retrained every time a new model comes out. Self-Conditioning needs no training: it only uses an open LLM.
 
 ## Why develop a different method?
 The issue with such labels is that they provide very little information about the nature of the edits applied by AI. As just stated, on our calibration data, human reviews later polished by an LLM reach an average EditLens score of 0.65, while reviews fully delegated to a model get 0.73. Even worse, reviews polished by gpt-5.6-sol average 0.72, way too close to the "fully-delegated" category. On the other hand, the goal of our method is precisely to identify the amount of "external information" that was given to the model relative to a defined context (here, the paper itself), and as such, polished versions score almost the same as fully-human ones, yet the fully-delegated ones are clearly separated.
@@ -37,24 +37,24 @@ The issue with such labels is that they provide very little information about th
 
 ## Our method 
 
-To deal with this, we (my PhD supervisors and I) introduced [Self-Conditioning](https://arxiv.org/abs/2609.28041). The idea is fairly simple: we measure how much giving hints to a model $P_\theta$ makes the review more likely. LLM texts are already likely, so giving the hints barely helps, while human ones get a more significant boost. Simply trusting perplexity would penalise the AI-polished versions, while our method keeps them scored similarly to human outputs. On an independent benchmark (Saha et al., ICML 2026), perplexity-based detectors such as Fast-DetectGPT and Binoculars separate polished reviews from human ones with an AUROC of about 0.8, while our score cannot (≈ 0.5), which is exactly what we want. These results will be included in the next version of our preprint. For more details, see the paragraph at the end or our arXiv paper linked above; we are currently preparing a second version, with additional experiments and justification.
+To deal with this, we (my PhD supervisors and I) introduced [Self-Conditioning](https://arxiv.org/abs/2609.28041). The idea is fairly simple: we measure how much giving hints to a model $P_\theta$ makes the review more likely. LLM texts are already likely, so giving the hints barely helps, while human ones get a more significant boost. Simply trusting perplexity would penalise the AI-polished versions, while our method keeps them scored similarly to human outputs. On an independent benchmark (Saha et al., ICML 2026), perplexity-based detectors such as Fast-DetectGPT and Binoculars separate polished reviews from human ones with an AUROC of about 0.8, while our score cannot (≈ 0.5), which is exactly what we want. For more details, see Appendix A or our arXiv paper linked above; we are preparing a second version, which will include these results along with additional experiments.
 
 ## Results for ICLR 2027
 
 We scored public reviews from OpenReview: 10,669 for ICLR 2023 (2,828 papers), 9,729 for 2026 (2,500 papers) and 9,916 for 2027 (3,196 papers).
 
-I generated a calibration set of 893 reviews written from the papers alone by gpt-5.6-sol, Claude Sonnet 5.5 and Claude Opus 5.5, along with 381 human reviews of pre-ChatGPT papers, in order to see what ranges of scores those would obtain, and used those to set up a threshold. I fixed that threshold at 90%, i.e. the default $\tau$ is the score 90% of AI-generated reviews for calibration fall under. 
+I generated a calibration set of 893 reviews written from the papers alone by gpt-5.6-sol, Claude Sonnet 5.5 and Claude Opus 5.5, and collected 381 human reviews of pre-ChatGPT papers, in order to see what ranges of scores those would obtain, and used those to set up a threshold. I fixed that threshold at 90%, i.e. the default $\tau$ is the score under which 90% of the AI-generated calibration reviews fall. 
 Once corrected for detection errors (see the 2023 section), about one in six ICLR 2027 reviews (16.0%, 95% CI 12.1–19.5) was delegated, against about one in four (27.6%, 24.3–30.5) for ICLR 2026. Before correction, 20.1% of 2027 reviews fell under the threshold, against 30.8% in 2026 and 7.3% in 2023. The reviews submitted in 2023 could not have been touched by ChatGPT yet, and as such act as a sanity check. 
 
 This coincides with the stricter rules introduced by the ICLR committee, and suggests that they deterred some reviewers from fully delegating their job to AI systems.
 
-This drop in fully-AI reviews is still present when accounting for a 95% confidence interval (there are in-between 9.4 and 13.7 percentage points fewer fully-delegated reviews in 2027 compared to 2026 if we take uncertainties into account). Furthermore, whatever threshold we use, 2026 still sees more reviews delegated to AI than 2027, you can check with the slider below. 
+This drop in fully-AI reviews is still present when accounting for a 95% confidence interval (there are between 9.4 and 13.7 percentage points fewer fully-delegated reviews in 2027 compared to 2026). Furthermore, whatever threshold we use, 2026 still sees more reviews delegated to AI than 2027; you can check with the slider below. 
 
 {% include blog/score-year.html year="2027" n="2" caption="Self-Conditioning scores of ICLR 2027 reviews (filled) and of our calibration reviews (dashed). Reviews scoring at or below the threshold τ are flagged as delegated. Drag the slider to move τ: the shares above the plot update live. Default: τ₉₀, the score under which 90% of AI-generated calibration reviews fall." %}
 
 ## Comparing to 2026
 
-Running the exact same threshold on 2026 reviews flags 30.8% of them, i.e. 27.6% after correction, about one in four. The distribution of scores can be seen on Figure 3.
+Running the exact same threshold on 2026 reviews flags 30.8% of them, i.e. 27.6% after correction, about one in four. The distribution of scores can be seen in Figure 3.
 
 {% include blog/score-year.html year="2026" n="3" caption="Same as Figure 2, for ICLR 2026. Same axes and same default threshold." %}
 
@@ -72,7 +72,7 @@ The correction removes the expected false alarms and accounts for the delegated 
 
 Pangram's production model and its thresholds are not public, so we used the open EditLens model. On our 2026 sample, a cut-off of 0.89 reproduces their 21% of fully AI-generated reviews, and a cut-off of 0.60 their "some form of AI involvement" (lightly, moderately or heavily AI-edited, or fully AI-generated; 56% on our sample).
 
-Both detectors agree that reviews written mostly by AI dropped: EditLens "fully AI" goes from 21.6% in 2026 to 14.9% in 2027. But EditLens "any AI" went up, from 56.2% to 59.8%. Reviewers kept using LLMs to help, however they did it in a different way.
+Both detectors agree that reviews written mostly by AI dropped: EditLens "fully AI" goes from 21.6% in 2026 to 14.9% in 2027. But EditLens "any AI" went up, from 56.2% to 59.8%. Reviewers kept using LLMs to help, but they did it in a different way.
 
 If you want to see the distributions of EditLens scores for the same reviews I tested, they are available right below.
 
@@ -81,20 +81,20 @@ If you want to see the distributions of EditLens scores for the same reviews I t
 ## Limitations
 
 - About 8% of human reviews fall under the threshold, so this measures rates across thousands of reviews and must not be used to accuse individual reviewers.
-- A little information only moves the score a little: a review an LLM wrote from one or two of the reviewer's bullet points still scores close to a delegated one, unlike polishing (see the bullet-point section below).
+- A little information only moves the score a little: a review an LLM wrote from one or two of the reviewer's bullet points still scores close to a delegated one, unlike polishing (see Appendix B).
 - Comparing years assumes human reviews are flagged equally often each year and that reviewing formats stay similar enough to not lead to score changes.
 - We only tested three generators and our own prompts; reviewers using others may be caught less often, so the shares are likely underestimates.
 - The method needs the paper's full text and a large open model: we used Qwen3.6-35B-A3B.
 
 ## Conclusion
 
-AI in reviewing isn't going away, but at least the conferences are taking decisions: delegated reviews fell from about one in four to one in six in a single year. To know more, read our paper, [How Much Were You Told?](https://arxiv.org/abs/2609.28041), presented as an oral at the AI for Meta-Science workshop @ NeurIPS 2026. We are currently working on an upgraded version that has less overlap with human results and will release a new preprint soon.
+AI in reviewing isn't going away, but at least the conferences are taking action: delegated reviews fell from about one in four to one in six in a single year. To learn more, read our paper, [How Much Were You Told?](https://arxiv.org/abs/2609.28041), presented as an oral at the AI for Meta-Science workshop @ NeurIPS 2026. We are currently working on an upgraded version that has less overlap with human results and will release a new preprint soon.
 The code is [on GitHub](https://github.com/BaggerOfWords/Measuring-External-Information). This is joint work with Pablo Piantanida and François Yvon realised during my PhD. 
 
-I am currently looking for a research position (scientist or postdoc), and I’d love to run this again for ICLR 2028 (with upgraded methods hopefully!).
+I am currently looking for a research position (scientist or postdoc), and I’d love to run this again for ICLR 2028 (hopefully with upgraded methods!).
 If you are a conference organiser, a meta-science researcher, or a potential employer, don’t hesitate to get in touch!
 
-## Additional information about our score
+## Appendix A: additional information about our score
 
 Self-Conditioning asks a simple question: if we give the model a few words of the review as hints, do they help it predict the rest?
 
@@ -104,13 +104,13 @@ s^{\phi}_{\theta}(T \mid C) = \frac{1}{nN}\sum_{j=1}^{N}\sum_{t=1}^{n}
 - \underbrace{\log P_\theta(y_t \mid C \,\Vert\, y_{<t})}_{\text{without hints}}\Bigr]
 $$
 
-Here, $$T = y_1 \dots y_n$$ is the review, $$n$$ tokens long. $$C$$ is the context, i.e. what the model is allowed to know: the paper (its title and the first ~25k tokens of its text) along with a generic ICLR reviewer instruction. $$x_j$$ is a set of hints: 30% of the review's words, picked at random and kept in order, we then average over $$N = 10$$ different draws. $$P_\theta$$ is an open-weights model, here we used Qwen3.6-35B-A3B. $$\Vert$$ stands for concatenation, we simply add the strings to each other. The score is in nats per token.
+Here, $$T = y_1 \dots y_n$$ is the review, $$n$$ tokens long. $$C$$ is the context, i.e. what the model is allowed to know: the paper (its title and the first ~25k tokens of its text) along with a generic ICLR reviewer instruction. $$x_j$$ is a set of hints: 30% of the review's words, picked at random and kept in order; we then average over $$N = 10$$ different draws. $$P_\theta$$ is an open-weights model, here we used Qwen3.6-35B-A3B. $$\Vert$$ stands for concatenation: we simply join the strings together. The score is in nats per token.
 
-If a model wrote the review from the paper alone, it could already guess most of it from $$C$$: the hints then are of little help, and the score ends up low. If the review carries the reviewer's own ideas, the hints reveal unlikely information the model would not guess from just the paper, making the score goes up. Polishing changes the words, not the ideas, so polished reviews keep a human-like score.
+If a model wrote the review from the paper alone, it could already guess most of it from $$C$$: the hints then are of little help, and the score ends up low. If the review carries the reviewer's own ideas, the hints reveal unlikely information the model would not guess from just the paper, making the score go up. Polishing changes the words, not the ideas, so polished reviews keep a human-like score.
 
-In short, a high score means the review carries information its context does not predict. No labelled data or training is needed, only a little calibration set, and the score is always relative to a declared context, here that context is the paper and ICLR reviewer guidelines.
+In short, a high score means the review carries information its context does not predict. No labelled data or training is needed, only a small calibration set, and the score is always relative to a declared context: here, the paper and a generic ICLR reviewer instruction.
 
-## What about reviews written from bullet points?
+## Appendix B: what about reviews written from bullet points?
 
 A fair question is what happens in-between: what if the reviewer gives the model a few of their ideas, and lets it write the rest? To find out, we took 500 human reviews from ICLR 2019 (245 papers), had an LLM (Llama-3.1-8B-Instruct) summarise each of them into 8 bullet points, and asked three models (Qwen3.5-35B-A3B, Mistral-Small-3.2-24B and Gemma-4-E4B) to write a review from the paper and the first $$k$$ bullet points, for $$k$$ going from 1 to 8. Note that this experiment uses the setting of our paper (Llama-3.1-8B-Instruct as the scorer), not the one used for ICLR 2027 above.
 
