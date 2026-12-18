@@ -81,7 +81,7 @@ If you want to see the distributions of EditLens scores for the same reviews I t
 ## Limitations
 
 - About 8% of human reviews fall under the threshold, so this measures rates across thousands of reviews and must not be used to accuse individual reviewers.
-- A little information doesn't significantly move the score: an LLM review written from a few of the reviewer's key points scores like a delegated one, unlike polishing. See the [arXiv paper](https://arxiv.org/abs/2609.28041) for more details.
+- A little information only moves the score a little: a review an LLM wrote from one or two of the reviewer's bullet points still scores close to a delegated one, unlike polishing (see the bullet-point section below).
 - Comparing years assumes human reviews are flagged equally often each year and that reviewing formats stay similar enough to not lead to score changes.
 - We only tested three generators and our own prompts; reviewers using others may be caught less often, so the shares are likely underestimates.
 - The method needs the paper's full text and a large open model: we used Qwen3.6-35B-A3B.
@@ -109,3 +109,24 @@ Here, $$T = y_1 \dots y_n$$ is the review, $$n$$ tokens long. $$C$$ is the conte
 If a model wrote the review from the paper alone, it could already guess most of it from $$C$$: the hints then are of little help, and the score ends up low. If the review carries the reviewer's own ideas, the hints reveal unlikely information the model would not guess from just the paper, making the score goes up. Polishing changes the words, not the ideas, so polished reviews keep a human-like score.
 
 In short, a high score means the review carries information its context does not predict. No labelled data or training is needed, only a little calibration set, and the score is always relative to a declared context, here that context is the paper and ICLR reviewer guidelines.
+
+## What about reviews written from bullet points?
+
+A fair question is what happens in-between: what if the reviewer gives the model a few of their ideas, and lets it write the rest? To find out, we took 500 human reviews from ICLR 2019 (245 papers), had an LLM (Llama-3.1-8B-Instruct) summarise each of them into 8 bullet points, and asked three models (Qwen3.5-35B-A3B, Mistral-Small-3.2-24B and Gemma-4-E4B) to write a review from the paper and the first $$k$$ bullet points, for $$k$$ going from 1 to 8. Note that this experiment uses the setting of our paper (Llama-3.1-8B-Instruct as the scorer), not the one used for ICLR 2027 above.
+
+The more bullet points the model gets, the higher the score, i.e. the closer the generated review gets to the human one (Figure 6). With a single bullet point, generated reviews are almost perfectly separated from human ones (an AUROC of 0.94 to 1.00 depending on the generator). With all 8, they get closer, but remain below human reviews (0.68 to 0.95). The trend is clear on average, but a single extra bullet point barely moves the score, and shuffling the order of the bullet points gives the same trend.
+
+{% include blog/figure.html n="6" src="/images/blog/reviews-iclr2019_bullets-1-to-8_3-generators_mean-score-and-auroc-vs-k_r0.3_Llama-3.1-8B-scorer.png" alt="Two line charts against the number of bullet points given to the model, from 1 to 8, for three generators. Left: the mean score rises with more bullet points but stays below the human mean. Right: the AUROC between human and generated reviews falls from 0.94 to 1.00 at one bullet point to 0.68 to 0.95 at eight." caption="Reviews of ICLR 2019 papers written from the first $$k$$ bullet points of a human review, scored with the setting of our paper (Llama-3.1-8B-Instruct scorer). Left: mean score per generator (dashed line: human reviews). Right: AUROC between human and generated reviews; 0.5 means they cannot be told apart." %}
+
+Other detectors do not see this at all. With the Qwen3.5 generator:
+
+| AUROC, human vs generated | 1 bullet | 4 bullets | 8 bullets |
+|---|---|---|---|
+| Self-Conditioning (ours) | 0.96 | 0.87 | 0.79 |
+| EditLens | 1.00 | 1.00 | 1.00 |
+| Fast-DetectGPT | 0.79 | 0.83 | 0.85 |
+| Binoculars | 0.78 | 0.83 | 0.85 |
+
+EditLens sees AI-written text at every step, no matter how much the reviewer gave the model. Perplexity-based detectors even go the wrong way: the more information the model was given, the easier the review is to flag.
+
+The raw surprisal of the review follows a similar trend.
