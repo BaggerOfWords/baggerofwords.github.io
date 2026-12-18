@@ -299,3 +299,9 @@ u, ins { border-bottom: none !important; text-decoration: none !important; }
 }
 /* tight headings, but keep word spaces readable */
 h1, h2, h3, h4, .page__title, .pf-hero__name, .archive__item-title { word-spacing: 0.06em; }
+
+/* ---------- tables: follow the light/dark palette (theme header is hard-coded light grey) ---------- */
+.page__content table { border-color: var(--pf-faint); }
+.page__content thead { background: var(--pf-surface); border-bottom: 1px solid var(--pf-faint); }
+.page__content th { color: var(--pf-ink); border-color: var(--pf-faint); }
+.page__content td { border-color: var(--pf-faint); }
