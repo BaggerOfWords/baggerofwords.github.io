@@ -78,7 +78,7 @@ If you want to see the distributions of EditLens scores for the same reviews I t
 
 {% include blog/editlens-year.html n="5" caption="EditLens scores (open model) of the same ICLR reviews. Pick a year with the buttons. Dashed lines: the two cut-offs that reproduce Pangram's 2026 numbers on our data (any AI ≥ 0.60, fully AI ≥ 0.89). Above the plot: share of the year's reviews past each cut-off." %}
 
-{% include blog/figure.html n="6" name="editlens_references_llama3.2-3b_pangram-matched-cuts_ymax6" alt="EditLens score distributions of three calibration sets. Human reviews sit mostly below 0.5. Machine-polished reviews peak around 0.6 and delegated reviews around 0.7, both largely past the any-AI cut-off at 0.60; few reach the fully-AI cut-off at 0.89." caption="EditLens scores (open model) of our calibration reviews. Polished reviews, whose ideas are entirely human, mostly land past the \"any AI\" cut-off, close to delegated ones. Dashed lines: the two cut-offs that reproduce Pangram's 2026 numbers. Same axes as Figure 5." %}
+{% include blog/figure.html n="6" name="editlens_references_llama3.2-3b_pangram-matched-cuts_ymax6" alt="EditLens score distributions of three calibration sets. Human reviews sit mostly below 0.5. Machine-polished reviews peak around 0.6 and delegated reviews around 0.7, both largely past the any-AI cut-off at 0.60; few reach the fully-AI cut-off at 0.89." caption="EditLens scores (open model) of our calibration reviews. Polished reviews, whose ideas are entirely human, land close to delegated ones. Dashed lines: the two cut-offs that reproduce Pangram's 2026 numbers. Same axes as Figure 5." %}
 
 ## Limitations
 
