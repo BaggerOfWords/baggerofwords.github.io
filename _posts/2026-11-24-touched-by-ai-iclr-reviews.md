@@ -48,7 +48,7 @@ Once corrected for detection errors (see the 2023 section), about one in six ICL
 
 This coincides with the stricter rules introduced by the ICLR committee, and suggests that they deterred some reviewers from fully delegating their job to AI systems.
 
-This drop in fully-AI reviews is still present when accounting for a 95% confidence interval (there are between 9.4 and 13.7 percentage points fewer fully-delegated reviews in 2027 compared to 2026). Furthermore, whatever threshold we use, 2026 still sees more reviews delegated to AI than 2027; you can check with the slider below. 
+This drop in delegated reviews is still present when accounting for a 95% confidence interval (there are between 9.4 and 13.7 percentage points fewer fully-delegated reviews in 2027 compared to 2026). Furthermore, whatever threshold we use, 2026 still sees more reviews delegated to AI than 2027; you can check with the slider below. 
 
 {% include blog/score-year.html year="2027" n="2" caption="Self-Conditioning scores of ICLR 2027 reviews (filled) and of our calibration reviews (dashed). Reviews scoring at or below the threshold τ are flagged as delegated. Drag the slider to move τ: the shares above the plot update live. Default: τ₉₀, the score under which 90% of AI-generated calibration reviews fall." %}
 
@@ -74,7 +74,7 @@ Pangram's production model and its thresholds are not public, so we used the ope
 
 Both detectors agree that reviews written mostly by AI dropped: EditLens "fully AI" goes from 21.6% in 2026 to 14.9% in 2027. But EditLens "any AI" went up, from 56.2% to 59.8%. Reviewers kept using LLMs to help, but they did it in a different way.
 
-If you want to see the distributions of EditLens scores for the same reviews I tested, they are available right below.
+If you want to see the distributions of EditLens scores for the same reviews I tested, they are available right below (Figure 5), along with the scores of our calibration reviews (Figure 6).
 
 {% include blog/editlens-year.html n="5" caption="EditLens scores (open model) of the same ICLR reviews. Pick a year with the buttons. Dashed lines: the two cut-offs that reproduce Pangram's 2026 numbers on our data (any AI ≥ 0.60, fully AI ≥ 0.89). Above the plot: share of the year's reviews past each cut-off." %}
 
@@ -90,7 +90,7 @@ If you want to see the distributions of EditLens scores for the same reviews I t
 
 ## Conclusion
 
-AI in reviewing isn't going away, but at least the conferences are taking action: delegated reviews fell from about one in four to one in six in a single year. To learn more, read our paper, [How Much Were You Told?](https://arxiv.org/abs/2609.28041), presented as an oral at the AI for Meta-Science workshop @ NeurIPS 2026. We are currently working on an upgraded version that has less overlap with human results and will release a new preprint soon.
+AI in reviewing isn't going away, but at least conferences are taking action: delegated reviews fell from about one in four to one in six in a single year. To learn more, read our paper, [How Much Were You Told?](https://arxiv.org/abs/2609.28041), presented as an oral at the AI for Meta-Science workshop @ NeurIPS 2026. We are currently working on an upgraded version that has less overlap with human results and will release a new preprint soon.
 The code is [on GitHub](https://github.com/BaggerOfWords/Measuring-External-Information). This is joint work with Pablo Piantanida and François Yvon realised during my PhD. 
 
 I am currently looking for a research position (scientist or postdoc), and I’d love to run this again for ICLR 2028 (hopefully with upgraded methods!).
@@ -101,12 +101,12 @@ If you are a conference organiser, a meta-science researcher, or a potential emp
 Self-Conditioning asks a simple question: if we give the model a few words of the review as hints, do they help it predict the rest?
 
 $$
-s^{\phi}_{\theta}(T \mid C) = \frac{1}{nN}\sum_{j=1}^{N}\sum_{t=1}^{n}
+s_{\theta}(T \mid C) = \frac{1}{nN}\sum_{j=1}^{N}\sum_{t=1}^{n}
 \Bigl[\underbrace{\log P_\theta(y_t \mid C \,\Vert\, x_j \,\Vert\, y_{<t})}_{\text{with hints}}
 - \underbrace{\log P_\theta(y_t \mid C \,\Vert\, y_{<t})}_{\text{without hints}}\Bigr]
 $$
 
-Here, $$T = y_1 \dots y_n$$ is the review, $$n$$ tokens long. $$C$$ is the context, i.e. what the model is allowed to know: the paper (its title and the first ~25k tokens of its text) along with a generic ICLR reviewer instruction. $$x_j$$ is a set of hints: 30% of the review's words, picked at random and kept in order; we then average over $$N = 10$$ different draws. $$P_\theta$$ is an open-weights model, here we used Qwen3.6-35B-A3B. $$\Vert$$ stands for concatenation: we simply join the strings together. The score is in nats per token.
+Here, $$T = y_1 \dots y_n$$ is the review, $$n$$ tokens long. $$C$$ is the context, i.e. what the model is allowed to know: the paper (its title and the first ~25k tokens of its text) along with a generic ICLR reviewer instruction. $$x_j$$ is a set of hints: 30% of the review's words, picked at random and kept in order; we then average over $$N = 10$$ different draws. $$P_\theta$$ is an open-weights model; here we used Qwen3.6-35B-A3B. $$\Vert$$ stands for concatenation: we simply join the strings together. The score is in nats per token.
 
 If a model wrote the review from the paper alone, it could already guess most of it from $$C$$: the hints then are of little help, and the score ends up low. If the review carries the reviewer's own ideas, the hints reveal unlikely information the model would not guess from just the paper, making the score go up. Polishing changes the words, not the ideas, so polished reviews keep a human-like score.
 
@@ -120,7 +120,7 @@ The more bullet points the model gets, the higher the score, i.e. the closer the
 
 {% include blog/figure.html n="7" src="/images/blog/reviews-iclr2019_bullets-1-to-8_3-generators_mean-score-and-auroc-vs-k_r0.3_Llama-3.1-8B-scorer.png" alt="Two line charts against the number of bullet points given to the model, from 1 to 8, for three generators. Left: the mean score rises with more bullet points but stays below the human mean. Right: the AUROC between human and generated reviews falls from 0.94 to 1.00 at one bullet point to 0.68 to 0.95 at eight." caption="Reviews of ICLR 2019 papers written from the first $$k$$ bullet points of a human review, scored with the setting of our paper (Llama-3.1-8B-Instruct scorer). Left: mean score per generator (dashed line: human reviews). Right: AUROC between human and generated reviews; 0.5 means they cannot be told apart." %}
 
-Other detectors do not see this at all. With the Qwen3.5 generator:
+Other detectors miss this trend. With the Qwen3.5 generator:
 
 | AUROC, human vs generated | 1 bullet | 4 bullets | 8 bullets |
 |---|---|---|---|
