@@ -60,13 +60,13 @@ Running the exact same threshold on 2026 reviews flags 30.8% of them, i.e. 27.6%
 
 ## The 2023 sanity check
 
-Back in a ChatGPT-free world, for ICLR 2023, only 7.3% of reviews fell under the threshold, almost exactly the 7.6% of our human calibration reviews that do: what we flag in 2023 is the expected rate of false alarms. This also shows that some genuinely human reviews can look "LLM-like", at least to our score. 
+Back in a ChatGPT-free world, for ICLR 2023, only 7.3% of reviews fell under the threshold, almost exactly the 7.6% of our human calibration reviews that do: what we flag in 2023 is the expected rate of false positives. This also shows that some genuinely human reviews can look "LLM-like", at least to our score. 
 
 {% include blog/score-year.html year="2023" n="4" caption="Same as Figure 2, for ICLR 2023, before ChatGPT. Same axes and same default threshold." %}
 
 We use these error rates to correct the raw shares, leading to 0.0% [0.0–3.1] of delegated reviews for 2023, 27.6% [24.3–30.5] for 2026 and 16.0% [12.1–19.5] for 2027 (95% confidence intervals, from 2,000 bootstrap resamples of papers).
 
-The correction removes the expected false alarms and accounts for the delegated reviews we miss: corrected share = (observed − FPR) / (TPR − FPR). The false-positive rate (FPR, 7.6%) is the share of human calibration reviews, written for 2023 papers, that fall under the threshold. The true-positive rate (TPR) is the share of AI-generated calibration reviews under the threshold, measured on each year's papers: 93.0% for 2023, 91.6% for 2026 and 85.5% for 2027.
+The correction removes the expected false positives and accounts for the delegated reviews we miss: corrected share = (observed − FPR) / (TPR − FPR). The false-positive rate (FPR, 7.6%) is the share of human calibration reviews, written for 2023 papers, that fall under the threshold. The true-positive rate (TPR) is the share of AI-generated calibration reviews under the threshold, measured on each year's papers: 93.0% for 2023, 91.6% for 2026 and 85.5% for 2027.
 
 ## Comparing to Pangram results
 
@@ -77,6 +77,8 @@ Both detectors agree that reviews written mostly by AI dropped: EditLens "fully 
 If you want to see the distributions of EditLens scores for the same reviews I tested, they are available right below.
 
 {% include blog/editlens-year.html n="5" caption="EditLens scores (open model) of the same ICLR reviews. Pick a year with the buttons. Dashed lines: the two cut-offs that reproduce Pangram's 2026 numbers on our data (any AI ≥ 0.60, fully AI ≥ 0.89). Above the plot: share of the year's reviews past each cut-off." %}
+
+{% include blog/figure.html n="6" name="editlens_references_llama3.2-3b_pangram-matched-cuts_ymax6" alt="EditLens score distributions of three calibration sets. Human reviews sit mostly below 0.5. Machine-polished reviews peak around 0.6 and delegated reviews around 0.7, both largely past the any-AI cut-off at 0.60; few reach the fully-AI cut-off at 0.89." caption="EditLens scores (open model) of our calibration reviews. Polished reviews, whose ideas are entirely human, mostly land past the \"any AI\" cut-off, close to delegated ones. Dashed lines: the two cut-offs that reproduce Pangram's 2026 numbers. Same axes as Figure 5." %}
 
 ## Limitations
 
@@ -114,9 +116,9 @@ In short, a high score means the review carries information its context does not
 
 A fair question is what happens in-between: what if the reviewer gives the model a few of their ideas, and lets it write the rest? To find out, we took 500 human reviews from ICLR 2019 (245 papers), had an LLM (Llama-3.1-8B-Instruct) summarise each of them into 8 bullet points, and asked three models (Qwen3.5-35B-A3B, Mistral-Small-3.2-24B and Gemma-4-E4B) to write a review from the paper and the first $$k$$ bullet points, for $$k$$ going from 1 to 8. Note that this experiment uses the setting of our paper (Llama-3.1-8B-Instruct as the scorer), not the one used for ICLR 2027 above.
 
-The more bullet points the model gets, the higher the score, i.e. the closer the generated review gets to the human one (Figure 6). With a single bullet point, generated reviews are almost perfectly separated from human ones (an AUROC of 0.94 to 1.00 depending on the generator). With all 8, they get closer, but remain below human reviews (0.68 to 0.95). The trend is clear on average, but a single extra bullet point barely moves the score, and shuffling the order of the bullet points gives the same trend.
+The more bullet points the model gets, the higher the score, i.e. the closer the generated review gets to the human one (Figure 7). With a single bullet point, generated reviews are almost perfectly separated from human ones (an AUROC of 0.94 to 1.00 depending on the generator). With all 8, they get closer, but remain below human reviews (0.68 to 0.95). The trend is clear on average, but a single extra bullet point barely moves the score, and shuffling the order of the bullet points gives the same trend.
 
-{% include blog/figure.html n="6" src="/images/blog/reviews-iclr2019_bullets-1-to-8_3-generators_mean-score-and-auroc-vs-k_r0.3_Llama-3.1-8B-scorer.png" alt="Two line charts against the number of bullet points given to the model, from 1 to 8, for three generators. Left: the mean score rises with more bullet points but stays below the human mean. Right: the AUROC between human and generated reviews falls from 0.94 to 1.00 at one bullet point to 0.68 to 0.95 at eight." caption="Reviews of ICLR 2019 papers written from the first $$k$$ bullet points of a human review, scored with the setting of our paper (Llama-3.1-8B-Instruct scorer). Left: mean score per generator (dashed line: human reviews). Right: AUROC between human and generated reviews; 0.5 means they cannot be told apart." %}
+{% include blog/figure.html n="7" src="/images/blog/reviews-iclr2019_bullets-1-to-8_3-generators_mean-score-and-auroc-vs-k_r0.3_Llama-3.1-8B-scorer.png" alt="Two line charts against the number of bullet points given to the model, from 1 to 8, for three generators. Left: the mean score rises with more bullet points but stays below the human mean. Right: the AUROC between human and generated reviews falls from 0.94 to 1.00 at one bullet point to 0.68 to 0.95 at eight." caption="Reviews of ICLR 2019 papers written from the first $$k$$ bullet points of a human review, scored with the setting of our paper (Llama-3.1-8B-Instruct scorer). Left: mean score per generator (dashed line: human reviews). Right: AUROC between human and generated reviews; 0.5 means they cannot be told apart." %}
 
 Other detectors do not see this at all. With the Qwen3.5 generator:
 
