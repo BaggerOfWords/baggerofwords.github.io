@@ -2,7 +2,7 @@
 title: "AI in ICLR reviews: more help, less delegation"
 date: 2026-12-17
 permalink: /posts/2026/12/ai-iclr-reviews-report/
-og_image: blog/og_iclr2027-review-report_cm.png
+og_image: blog/og_iclr2027-review-report_cm-v2.png
 excerpt: "As AI usage in scientific literature is becoming a serious issue, conferences now also have to deal with the presence of LLMs in peer review. We recently developed an unsupervised method to assess whether or not a review has been delegated to an LLM and report its results on about 10k public reviews from each of ICLR 2023, 2026 and 2027."
 tags:
   - peer review
