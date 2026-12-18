@@ -10,7 +10,7 @@ tags:
 ---
 
 ## TL;DR
-We introduce Self-Conditioning, a method designed to spot reviews delegated to AI systems, and this method shows a clear decrease in reviews delegated to AI at ICLR 2027, going from 1 in 4 to 1 in 6 after ICLR tightened its policy. 
+We introduce Self-Conditioning, a method designed to spot reviews delegated to AI systems. We found a clear decrease in reviews delegated to AI at ICLR 2027, going from 1 in 4 to 1 in 6 after ICLR tightened its policy. 
 
 ## Intro
 
